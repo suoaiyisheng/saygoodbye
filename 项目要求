@@ -1,0 +1,116 @@
+### 💻 **Full Codex Prompt for `RebootOpening` Component (Cont.)**
+
+**Role:** You are an expert Creative Developer specializing in React, Three.js, and MediaPipe. Your task is to build a visually stunning and interactive opening scene for a static farewell webpage. The scene should transition upon detecting an "open palm" hand gesture.
+
+**Component Name:** `RebootOpening` (React Functional Component)
+
+**Overall Goal:** Create an immersive, particle-based visual experience that acts as the initial entry point, seamlessly transitioning to the next section when the user performs a specific hand gesture.
+
+---
+
+### **Section 1: Visuals & Three.js Implementation**
+
+1. **Scene Setup:**
+
+- **Background:** Deep space black (`#050505`).
+- **Camera:** PerspectiveCamera, positioned to view the particle system from a slightly elevated, front-facing angle. Add subtle orbit controls (disabled by default) for debugging if necessary.
+- **Lighting:** Minimal, ambient lighting; the particles should be self-illuminated.
+
+2. **Particle System (`THREE.Points`):**
+
+- **Quantity:** Approximately 20,000 to 30,000 particles for a dense, nebula-like effect.
+- **Geometry:** Use `THREE.BufferGeometry` for efficient particle management.
+- **Material:** `THREE.PointsMaterial` with `sizeAttenuation: true`, `transparent: true`, `blending: THREE.AdditiveBlending`.
+- **Colors:** A gradient/mix of vibrant electric blue (`#00d2ff`), deep cosmic purple (`#8A2BE2`), and soft white (`#FFFFFF`).
+- **Initial Animation:**
+- Particles should slowly drift and subtly swirl in a gentle vortex or Brownian motion, creating a dynamic, living nebula effect.
+- Implement a `shaderMaterial` if possible to add subtle glowing/flickering effects to individual particles.
+
+3. **UI Overlay (Drei/HTML):**
+
+- **Main Title:** A centered, elegant `<h1>` or `<Text>` component (from `@react-three/drei`) displaying: "Project Reboot".
+- **Styling:** Thin, modern sans-serif font (e.g., Poppins, Montserrat), bright white color.
+- **Animation:** Initially visible, then subtly fade out (opacity transition) as the hand is detected and the particle interaction begins.
+
+- **Hint Text:** A small, bottom-centered `<p>` or `<Text>` hint: "Open your palm to start the journey."
+- **Styling:** Subtle, light gray text.
+- **Visibility:** Fades in after a short delay (e.g., 2 seconds) and fades out as hand tracking becomes active.
+
+---
+
+### **Section 2: Interactive Hand Gesture Detection (MediaPipe Hands)**
+
+1. **Integration:**
+
+- Use `@mediapipe/hands` and `@tensorflow-models/hand-pose-detection` to enable real-time hand landmark detection via the user's webcam.
+- **Camera Feed:** The actual video feed should be rendered off-screen or mirrored and hidden (`display: none`) as its sole purpose is landmark detection.
+- **Performance:** Optimize detection loop using `requestAnimationFrame` to avoid blocking the Three.js render loop. Limit expensive geometric calculations to a reasonable frame rate (e.g., 30fps for detection) while maintaining Three.js at 60fps.
+
+2. **Particle Interaction with Hand:**
+
+- When a hand is detected in the camera feed, the particles in the Three.js scene should subtly react.
+- **Attraction:** Particles should be gently attracted towards the detected hand's `palmBase` (wrist landmark, index 0). The attraction force should increase with the hand's proximity to the screen center.
+- **Visual Feedback:** Create a subtle, glowing aura or a localized increase in particle density around the detected hand's position to show that interaction is active.
+
+3. **Core Gesture Detection Logic: "Open Palm" (Five Fingers Spread):**
+
+- **Keypoint Definitions:**
+- `palmBase`: Landmark 0 (Wrist)
+- `fingertips`: Landmarks 4 (Thumb), 8 (Index), 12 (Middle), 16 (Ring), 20 (Pinky)
+- `fingerMetacarpals/Bases`: Landmarks 2 (Thumb base), 5 (Index base), 9 (Middle base), 13 (Ring base), 17 (Pinky base)
+
+- **Algorithm for Each Finger (Index to Pinky):**
+- A finger is considered "extended" if the Euclidean distance from its `fingertip` to the `palmBase` is significantly greater than the distance from its `fingerBase` (metacarpal) to the `palmBase`. Use a multiplier (e.g., `1.2x` to `1.5x`) as a threshold.
+- `distance(fingertip_i, palmBase) > distance(fingerBase_i, palmBase) * 1.2`
+
+- **Algorithm for Thumb:**
+- The thumb's "open" status is determined by its horizontal extension relative to the palm. Calculate the distance between `landmarks[4]` (Thumb fingertip) and `landmarks[5]` (Index finger base) or `landmarks[9]` (Middle finger base). If this distance exceeds a threshold relative to the hand's overall width, the thumb is considered open.
+- Alternatively, ensure `landmarks[4]` is significantly away from `landmarks[3]` (Thumb first joint) and the other fingers.
+
+- **Continuous Detection:** The "open palm" state must be continuously detected for a minimum duration of **1.5 to 2.0 seconds** to prevent accidental triggers from transient hand movements. Use a debounce or a simple counter mechanism.
+
+4. **Transition Trigger (`onTransition` Callback):**
+
+- Once the "open palm" gesture is detected continuously for the specified duration:
+- Particles should rapidly condense into a single, intensely bright "wormhole" or "singularity" point at the center of the detected palm.
+- Simultaneously, trigger a rapid camera zoom-in effect, creating a "warp speed" or "tunneling" visual transition.
+- Call the `onTransition()` prop function passed to the `RebootOpening` component, signaling the parent component to render the next scene.
+- Disable all further hand tracking to conserve resources after transition.
+
+---
+
+### **Section 3: Component Structure & Lifecycle**
+
+1. **React Setup:**
+
+- Use `useState`, `useEffect`, and `useRef` hooks as necessary.
+- `useRef` for Three.js scene elements (particles, camera).
+- `useRef` for MediaPipe detector instance and video element.
+
+2. **Props:**
+
+- `onTransition: () => void` (Required callback for scene transition).
+
+3. **Lifecycle:**
+
+- Initialize MediaPipe detector and camera stream in `useEffect` on component mount.
+- Clean up MediaPipe resources (stop camera stream, dispose detector) in `useEffect` return function on component unmount.
+- Handle potential camera access errors gracefully (e.g., display a message if camera permission is denied).
+
+---
+
+### **Section 4: Dependencies & Imports**
+
+- `react`
+- `three`
+- `@react-three/fiber`
+- `@react-three/drei`
+- `@mediapipe/hands`
+- `@tensorflow-models/hand-pose-detection`
+- `@tensorflow/tfjs-core` (for hand-pose-detection backend)
+
+---
+
+**Output:** Provide the complete React functional component `RebootOpening.jsx` including all necessary imports, `useEffect` hooks for setup/cleanup, the Three.js canvas, particle system implementation, MediaPipe integration, hand gesture detection logic, and the transition animation. Ensure clean, well-commented code.
+
+---
